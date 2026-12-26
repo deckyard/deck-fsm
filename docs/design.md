@@ -1,6 +1,3 @@
-<!-- SPDX-License-Identifier: LGPL-3.0-only -->
-<!-- SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev> -->
-
 # Design
 
 ## Scope
@@ -82,7 +79,7 @@ an `"fsm"` error naming the function. Anything a guard or hook throws passes
 through unchanged.
 
 A document past a cap (`MAX_STATES`, `MAX_EDGES`, or the decoder's nesting
-and node caps) is the generic `Error{kind: "limit"}` (since 0.2.0); every
+and node caps) is the generic `Error{kind: "limit"}`; every
 other decoder error is rewrapped into `"fsm"` with the place in the
 document.
 
@@ -117,8 +114,10 @@ as hostile:
 
 ## Dependencies on the interpreter
 
-Floor `>=0.27.0` for `jennifer` and `jennifer-tiny` (for `strings.replicate`),
+Floor `>=0.29.0` for `jennifer` and `jennifer-tiny` (`strings.replicate` needs
+0.27.0, declared return types 0.29.0),
 no capability. It uses
 `toml`, `yaml`, `json`, `regex` and the collection libraries, all in the tiny
 build. M28.68 (decoder caps throw `"limit"`) changes what `load` receives from
-the decoders, but `load` rewraps it, so the deck's behaviour is unchanged.
+the decoders: `load` passes a decoder's `"limit"` on unchanged and rewraps
+every other decoder error into its own kind.

@@ -1,6 +1,3 @@
-<!-- SPDX-License-Identifier: LGPL-3.0-only -->
-<!-- SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev> -->
-
 # fsm cheatsheet
 
 Every export of `@deckyard/fsm`. Guides are listed in
@@ -19,7 +16,7 @@ Every failure is `Error{kind: "fsm"}`, except a document past a cap in `load`
 
 | Constant | Value | Meaning |
 |---|---|---|
-| `ERROR_KIND` | `"fsm"` | the `kind` of every error the deck throws |
+| `ERROR_KIND` | `"fsm"` | the `kind` of every error the deck throws except a reached cap (`"limit"`) |
 | `MAX_NAME` | `100` | the longest machine, state or event name |
 | `MAX_EDGES` | `10000` | the most transition sources `load` accepts, summed over all transitions |
 | `MAX_STATES` | `10000` | the most entries `load` accepts in `states` and in `final` |
