@@ -11,6 +11,8 @@ misspelt state or a transition that could never be taken fails when the
 machine is built; `check` finds unreachable states and dead ends. Machines
 load from TOML, YAML or JSON and draw as Mermaid™ or Graphviz™.
 
+This deck is part of [Deckyard](https://github.com/deckyard), community decks for [Jennifer](https://jennifer-lang.dev/).
+
 **[Documentation](https://deckyard.github.io/deck-fsm/)**
 
 ## Install
@@ -41,7 +43,7 @@ io.printf("%s, can %v\n", $state, fsm.events($m, $state, {}));   # locked, can [
 
 ## Requirements
 
-Jennifer 0.27.0 or newer, `jennifer` or `jennifer-tiny`. No capabilities:
+Jennifer 0.29.0 or newer, `jennifer` or `jennifer-tiny`. No capabilities:
 the deck is pure computation.
 
 ## Development
