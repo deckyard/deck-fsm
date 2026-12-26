@@ -1,6 +1,3 @@
-<!-- SPDX-License-Identifier: LGPL-3.0-only -->
-<!-- SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev> -->
-
 # @deckyard/fsm
 
 Finite state machines: an order that goes from draft to review to approved,
@@ -65,7 +62,7 @@ fault by where the error happened, not by its text.
 
 ## Requirements
 
-Jennifer 0.27.0 or newer, `jennifer` or `jennifer-tiny`. No capabilities.
+Jennifer 0.29.0 or newer, `jennifer` or `jennifer-tiny`. No capabilities.
 
 ## Trademarks
 

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev>
-# pragma-jennifer-version: >=0.27.0
+# pragma-jennifer-version: >=0.29.0
 
 # An order's life cycle: define it, check it, walk one order through it and
 # print the diagram. Run with: jennifer run examples/order.j
@@ -8,12 +8,12 @@ import "../src/fsm.j" as fsm;
 use io;
 use maps;
 
-func isManager(s as fsm.Step) {
-    return maps.has($s.ctx, "role") and $s.ctx["role"] == "manager";
+func isManager(sArg as fsm.Step) {
+    return maps.has($sArg.ctx, "role") and $sArg.ctx["role"] == "manager";
 }
 
-func stamp(s as fsm.Step) {
-    def c as map of string to string init $s.ctx;
+func stamp(sArg as fsm.Step) {
+    def c as map of string to string init $sArg.ctx;
     $c["approvedBy"] = $c["user"];
     return $c;
 }

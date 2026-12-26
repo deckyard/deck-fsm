@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev>
-# pragma-jennifer-version: >=0.27.0
+# pragma-jennifer-version: >=0.29.0
 
 /**
  * White-box tests for the entry module: jennifer test src/fsm_test.j
@@ -285,8 +285,8 @@ func guardedWithBadEvent() {
 
 # A guard or hook whose own code fails on a typed local keeps its error: the
 # deck tells a wrong result from the function's own failure by the error's
-# position, not its text, so even a local named as the deck's once were is
-# not mistaken for a wrong result.
+# position, not its text, so even a local named like one of the deck's own
+# is not mistaken for a wrong result.
 func echo(s as string) {
     return $s;
 }
@@ -580,6 +580,11 @@ func testLoadLimitsDocuments() {
         $y = $y + "  - \{event: e" + convert.toString($i) + ", from: *all, to: s0\}\n";
         $i = $i + 1;
     }
+    testing.assertTrue(strings.contains(
+        loadLimit($y, "yaml"),
+        "/transitions/10/from: the transitions name more than MAX_EDGES"));
+    # a state named without a list counts too
+    $y = strings.replace($y, "\{event: e10, from: *all,", "\{event: e10, from: s0,");
     testing.assertTrue(strings.contains(
         loadLimit($y, "yaml"),
         "/transitions/10/from: the transitions name more than MAX_EDGES"));

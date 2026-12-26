@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev>
-# pragma-jennifer-version: >=0.27.0
+# pragma-jennifer-version: >=0.29.0
 
 /**
  * Finite state machines.
@@ -225,7 +225,7 @@ func isSet(f as func) {
  * @example
  *   def m as fsm.Machine init fsm.machine("order", "draft");
  */
-export func machine(name as string, initial as string) {
+export func machine(name as string, initial as string) as Machine {
     checkName($name, "machine");
     checkName($initial, "state");
     return Machine{
@@ -249,7 +249,7 @@ export func machine(name as string, initial as string) {
  * @return {Machine} the machine with them
  * @throws {Error} on an invalid name or one that is already a state
  */
-export func addStates(m as Machine, names as list of string) {
+export func addStates(m as Machine, names as list of string) as Machine {
     for (def name in $names) {
         checkName($name, "state");
         if (maps.has($m.exits, $name)) {
@@ -269,7 +269,7 @@ export func addStates(m as Machine, names as list of string) {
  * @return {Machine} the machine with them marked
  * @throws {Error} on a name that is not a state
  */
-export func addFinals(m as Machine, names as list of string) {
+export func addFinals(m as Machine, names as list of string) as Machine {
     def marked as map of string to bool init setOf($m.finals);
     for (def name in $names) {
         known($m, $name);
@@ -297,7 +297,7 @@ export func addTransition(
     m as Machine,
     event as string,
     sources as list of string,
-    target as string) {
+    target as string) as Machine {
     def none as func;
     $m = addEdge($m, $event, $sources, $target, $none);
     return $m;
@@ -325,7 +325,7 @@ export func addGuarded(
     event as string,
     sources as list of string,
     target as string,
-    guard as func) {
+    guard as func) as Machine {
     checkName($event, "event");
     if (not isSet($guard)) {
         fail($m.name + ": " + $event + ": the guard is a null function");
@@ -408,7 +408,7 @@ func hasFallback(m as Machine, key as string) {
  * @return {Machine} the machine with it
  * @throws {Error} on an unknown state, a null hook or a second hook
  */
-export func onEnter(m as Machine, state as string, hook as func) {
+export func onEnter(m as Machine, state as string, hook as func) as Machine {
     known($m, $state);
     if (not isSet($hook)) {
         fail($m.name + ": the enter hook of " + $state + " is a null function");
@@ -431,7 +431,7 @@ export func onEnter(m as Machine, state as string, hook as func) {
  * @return {Machine} the machine with it
  * @throws {Error} on an unknown state, a null hook or a second hook
  */
-export func onLeave(m as Machine, state as string, hook as func) {
+export func onLeave(m as Machine, state as string, hook as func) as Machine {
     known($m, $state);
     if (not isSet($hook)) {
         fail($m.name + ": the leave hook of " + $state + " is a null function");
@@ -451,7 +451,7 @@ export func onLeave(m as Machine, state as string, hook as func) {
  * @param state {string} the string
  * @return {bool} whether it is a state
  */
-export func isState(m as Machine, state as string) {
+export func isState(m as Machine, state as string) as bool {
     return maps.has($m.exits, $state);
 }
 
@@ -463,7 +463,7 @@ export func isState(m as Machine, state as string) {
  * @return {bool} whether it is final
  * @throws {Error} on an unknown state
  */
-export func isFinal(m as Machine, state as string) {
+export func isFinal(m as Machine, state as string) as bool {
     known($m, $state);
     return lists.contains($m.finals, $state);
 }
@@ -612,7 +612,11 @@ func ownFile() {
  *   def s as fsm.Step init fsm.fire($m, $order.state, "submit", {});
  *   $order.state = $s.target;
  */
-export func fire(m as Machine, state as string, event as string, ctx as map of string to string) {
+export func fire(
+    m as Machine,
+    state as string,
+    event as string,
+    ctx as map of string to string) as Step {
     known($m, $state);
     def cands as list of Transition init candidates($m, $state, $event);
     def i as int init choose($m.name, $cands, $state, $ctx);
@@ -642,7 +646,11 @@ export func fire(m as Machine, state as string, event as string, ctx as map of s
  * @return {bool} whether the event can be fired
  * @throws {Error} on an unknown state
  */
-export func can(m as Machine, state as string, event as string, ctx as map of string to string) {
+export func can(
+    m as Machine,
+    state as string,
+    event as string,
+    ctx as map of string to string) as bool {
     known($m, $state);
     return choose($m.name, candidates($m, $state, $event), $state, $ctx) >= 0;
 }
@@ -657,7 +665,10 @@ export func can(m as Machine, state as string, event as string, ctx as map of st
  * @return {list of string} the events
  * @throws {Error} on an unknown state
  */
-export func events(m as Machine, state as string, ctx as map of string to string) {
+export func events(
+    m as Machine,
+    state as string,
+    ctx as map of string to string) as list of string {
     known($m, $state);
     def out as list of string init [];
     for (def event in $m.exits[$state]) {
@@ -698,7 +709,7 @@ func targets(m as Machine, state as string) {
  *       io.printf("%s\n", $p.message);
  *   }
  */
-export func check(m as Machine) {
+export func check(m as Machine) as list of Problem {
     def reached as map of string to bool init {$m.initial: true};
     def queue as list of string init [$m.initial];
     def next as int init 0;
@@ -796,7 +807,7 @@ func label(t as Transition) {
  * @param m {Machine} the machine
  * @return {string} the `stateDiagram-v2` source, ending in a newline
  */
-export func mermaid(m as Machine) {
+export func mermaid(m as Machine) as string {
     def ids as map of string to string init {};
     def out as list of string init ["stateDiagram-v2"];
     def i as int init 0;
@@ -823,7 +834,7 @@ export func mermaid(m as Machine) {
  * @param m {Machine} the machine
  * @return {string} the DOT source, ending in a newline
  */
-export func dot(m as Machine) {
+export func dot(m as Machine) as string {
     def out as list of string init [
         "digraph \"" + $m.name + "\" \{",
         "    rankdir=LR;",
@@ -951,6 +962,9 @@ func docString(doc as yaml.Value, ptr as string) {
  */
 func docStrings(doc as yaml.Value, ptr as string, limit as int, what as string) {
     if (yaml.typeOf($doc, $ptr) == "string") {
+        if ($limit < 1) {
+            docLimit($ptr, $what);
+        }
         return [yaml.asString($doc, $ptr)];
     }
     if (yaml.typeOf($doc, $ptr) != "list") {
@@ -1125,7 +1139,7 @@ func fromDoc(doc as yaml.Value, funcs as map of string to func) {
  *       "notify": notify
  *   });
  */
-export func load(text as string, format as string, funcs as map of string to func) {
+export func load(text as string, format as string, funcs as map of string to func) as Machine {
     def doc as yaml.Value;
     try {
         if ($format == "toml") {
