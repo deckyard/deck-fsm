@@ -536,7 +536,14 @@ func runGuard(name as string, guard as func, s as Step) {
         def answer as bool init $guard($s);
         return $answer;
     } catch (e) {
-        if (wrongResult($e)) {
+        def plain as Error;
+        try {
+            $plain = $e;
+        } catch (other) {
+            # not an Error, so the function's own: a struct, a string, ...
+            throw $e;
+        }
+        if (wrongResult($plain)) {
             fail($name + ": the guard" + named($guard) + " must return a bool");
         }
         throw $e;
@@ -557,7 +564,14 @@ func runHook(hook as func, s as Step, what as string) {
         def context as map of string to string init $hook($s);
         return $context;
     } catch (e) {
-        if (wrongResult($e)) {
+        def plain as Error;
+        try {
+            $plain = $e;
+        } catch (other) {
+            # not an Error, so the function's own: a struct, a string, ...
+            throw $e;
+        }
+        if (wrongResult($plain)) {
             fail($what + named($hook) + " must return the context map");
         }
         throw $e;

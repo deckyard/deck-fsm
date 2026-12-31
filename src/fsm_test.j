@@ -314,6 +314,71 @@ func testAFaultInsideAGuardOrHookPassesThrough() {
     testing.assertThrows("faultyHookFired", "runtime");
 }
 
+# An error with data, as a module or the program around the machine throws.
+def struct PayError {
+    kind as string,
+    message as string,
+    code as int
+};
+
+func guardPays(s as Step) {
+    throw PayError{kind: "pay", message: "gateway down", code: 503}; # lint-disable: L104
+}
+
+func hookPays(s as Step) {
+    throw PayError{kind: "runtime", message: "gateway down", code: 503}; # lint-disable: L104
+}
+
+func hookThrowsText(s as Step) {
+    throw "no gateway"; # lint-disable: L104
+}
+
+func payMachine() {
+    return addStates(machine("shop", "draft"), ["paid"]);
+}
+
+func payGuarded() {
+    return addGuarded(payMachine(), "pay", ["draft"], "paid", guardPays);
+}
+
+func fireGuarded() {
+    fire(payGuarded(), "draft", "pay", {});
+}
+
+func canGuarded() {
+    can(payGuarded(), "draft", "pay", {});
+}
+
+func eventsGuarded() {
+    events(payGuarded(), "draft", {});
+}
+
+func fireHooked() {
+    def m as Machine init addTransition(payMachine(), "pay", ["draft"], "paid");
+    fire(onEnter($m, "paid", hookPays), "draft", "pay", {});
+}
+
+func testThrownStructsPassThrough() {
+    for (def f in [fireGuarded, canGuarded, eventsGuarded, fireHooked]) {
+        def code as int init 0;
+        try {
+            $f();
+        } catch (e) {
+            def pay as PayError init $e;
+            $code = $pay.code;
+        }
+        testing.assertEqual($code, 503);
+    }
+    def m as Machine init addTransition(payMachine(), "pay", ["draft"], "paid");
+    def text as string;
+    try {
+        fire(onEnter($m, "paid", hookThrowsText), "draft", "pay", {});
+    } catch (e) {
+        $text = $e;
+    }
+    testing.assertEqual($text, "no gateway");
+}
+
 func hookThrows() {
     fire(onEnter(order(), "review", refuseHook), "draft", "submit", {});
 }
